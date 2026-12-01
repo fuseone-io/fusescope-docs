@@ -12,14 +12,13 @@ can build and run.
 The SDK, `io.fuseone.fusescope:android`, is a thin distribution of
 [OpenTelemetry Android](https://github.com/open-telemetry/opentelemetry-android). It
 records sessions, screens, crashes, ANRs (Application Not Responding), app start and
-OkHttp requests linked to backend traces. It is in beta, `0.1.0-beta.3`, and its options
-may change before 1.0. [Native process exits](/frontend/native-crashes/) are recovered
+OkHttp requests linked to backend traces. The examples use Android SDK `1.0.0`.
+[Native process exits](/frontend/native-crashes/) are recovered
 on the next consented launch on API 30+, with tombstone frames available on API 31+.
 
-Beta.2 and beta.3 need FuseScope 0.156.0 or later to keep one
-[R8 mapping per build](/frontend/r8-mappings/#the-release-rule);
-`0.1.0-beta.1` works with 0.155.0 or later. Native frames and grouping need
-FuseScope `0.159.0-beta.2` or later; older servers do not provide native-frame support.
+Use FuseScope **0.167.0 or later** with Android SDK 1.0 for the Android setup
+compatibility status and the app-start session timeline. Keep the SDK, optional
+Compose integration and optional R8 mappings plugin on the same release.
 
 If you don't know what RUM records yet, start with
 [Real User Monitoring](/frontend/real-user-monitoring/).
@@ -51,10 +50,9 @@ path to its owning service.
   a host endpoint at `10.0.2.2` needs a certificate covering that IP.
 </Aside>
 
-<Aside type="caution" title="Beta.3 consent limitation">
-  An intermittent TLS connection close during consent withdrawal can crash beta.3
-  with `NetworkOnMainThreadException`. Withdrawal and shutdown flush data and
-  should run off the main thread, but that alone does not fix this callback race.
+<Aside type="note" title="Upgrading from beta.3">
+  SDK 1.0 fixes a TLS socket shutdown race during consent withdrawal that could
+  raise `NetworkOnMainThreadException` in beta.3.
 </Aside>
 
 ## The steps at a glance
@@ -163,12 +161,12 @@ Then, in the app module:
 ```kotlin title="app/build.gradle.kts"
 plugins {
     id("com.android.application")
-    id("io.fuseone.fusescope.android.mappings") version "0.1.0-beta.3" // optional, uploads R8 mappings
+    id("io.fuseone.fusescope.android.mappings") version "1.0.0" // optional, uploads R8 mappings
 }
 
 dependencies {
-    implementation("io.fuseone.fusescope:android:0.1.0-beta.3")
-    implementation("io.fuseone.fusescope:android-compose:0.1.0-beta.3") // optional, Compose and Navigation screens
+    implementation("io.fuseone.fusescope:android:1.0.0")
+    implementation("io.fuseone.fusescope:android-compose:1.0.0") // optional, Compose and Navigation screens
 }
 ```
 
@@ -423,7 +421,7 @@ Run the app, on a device or the emulator, and move through a few screens. The
 application's **Install** step updates by itself: it reads **Waiting for first data…**
 until the gateway accepts the first request, then **Receiving data**, with what arrived
 in the last 5 minutes (**Sessions**, **Views**, **Errors** and the vitals, counted under
-**Web Vitals**) and the SDK seen, such as `io.fuseone.fusescope:android 0.1.0-beta.3`
+**Web Vitals**) and the SDK seen, such as `io.fuseone.fusescope:android 1.0.0`
 **Supported**. **Open shop-android** opens the application's
 [overview](/frontend/applications/#the-overview).
 
